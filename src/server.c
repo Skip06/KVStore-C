@@ -6,6 +6,12 @@
 
 #define PORT 8080
 #define BUFFER_SIZE 1024
+#define MAX_KEYS 100
+
+char keys[MAX_KEYS][100];
+char values[MAX_KEYS][100];
+int kv_count = 0;
+
 
 int main() {
     int server_fd, client_fd;                // this is the filedescriptor i.e. the socket integer
@@ -63,7 +69,37 @@ int main() {
             }
 
             printf("Received: %s", buffer);
-            send(client_fd, buffer, bytes, 0);
+            char command[10], key[100], value[100];
+            memset(command, 0, sizeof(command));
+            memset(key, 0, sizeof(key));
+            memset(value, 0, sizeof(value));
+
+            sscanf(buffer, "%s %s %s", command, key, value);  // if SET a 10 then this fn => command = SET, key = a, value = 10
+
+            if (strcmp(command, "SET") == 0) {
+                int idx = find_key(key);
+                if (idx == -1) {
+                    strcpy(keys[kv_count], key);
+                    strcpy(values[kv_count], value);
+                    kv_count++;
+                } else {
+                    strcpy(values[idx], value);
+                }
+                send(client_fd, "OK\n", 3, 0);
+
+            } else if (strcmp(command, "GET") == 0) {
+                int idx = find_key(key);
+                if (idx == -1) {
+                    send(client_fd, "NOT_FOUND\n", 10, 0);
+                } else {
+                    send(client_fd, values[idx], strlen(values[idx]), 0);
+                    send(client_fd, "\n", 1, 0);
+                }
+
+            } else {
+                send(client_fd, "UNKNOWN_CMD\n", 12, 0);
+            }
+
         }
 
         close(client_fd);
