@@ -12,6 +12,14 @@ char keys[MAX_KEYS][100];
 char values[MAX_KEYS][100];
 int kv_count = 0;
 
+int find_key(const char *key) {
+    for (int i = 0; i < kv_count; i++) {
+        if (strcmp(keys[i], key) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 int main() {
     int server_fd, client_fd;                // this is the filedescriptor i.e. the socket integer
